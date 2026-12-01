@@ -47,17 +47,11 @@ The app runs at https://hypersona-org.github.io/todo-demo/ against the productio
 - `openSync` keeps a copy of the to-dos on the device, shows each change at once and stores it in the background. Writes wait in an outbox while offline and are retried; changes made elsewhere arrive over the storage's event stream.
 - The `To-dos` container is the one Folio Tasks uses, so both apps show one list. `alsoReads` picks up to-dos that apps wrote with older versions of the shape.
 
-## The shape binding
+## The shape
 
-`src/todo.ts` is generated from the `todo` 1.4.0 shape on ShapeHub, not written by hand:
+The app does not define its own kind of data. It uses the shared `todo` 1.4.0 shape from ShapeHub, the one Folio Tasks and agents use too, so the to-dos are the same everywhere. Nothing is published from this repository.
 
-```shell
-curl -s -o shape/Todo.schema.json   https://app.hypersona.org/shapes/todo/1.4.0/Todo.schema.json
-curl -s -o shape/Todo.context.jsonld https://app.hypersona.org/shapes/todo/1.4.0/Todo.context.jsonld
-npx hypersona-typegen --schema shape/Todo.schema.json --context shape/Todo.context.jsonld \
-  --slug todo --version 1.4.0 --iri 'https://hypersona.org/shapehub/todo/1.4.0#Todo' \
-  --import @hypersona-org/sdk --out src/todo.ts
-```
+`scripts/shape.mjs` runs before `npm run dev` and `npm run build`. It pulls the package, its JSON Schema and its JSON-LD context from `https://app.hypersona.org/shapes/todo/1.4.0` into `shape/`, and generates the typed binding `src/todo.ts` from them with `hypersona-typegen` from the SDK. Neither is kept in git, so the app is always built against the shape as ShapeHub serves it.
 
 The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
 
