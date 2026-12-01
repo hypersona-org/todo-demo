@@ -1,0 +1,22 @@
+{
+  "name": "todo-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A typed, offline to-do app with no backend of its own, on Hypersona.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5173 --strictPort"
+  },
+  "dependencies": {
+    "@hypersona-org/sdk": "0.1.0",
+    "@tanstack/db": "1.0.0-rc.1.5",
+    "@tanstack/offline-transactions": "1.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}

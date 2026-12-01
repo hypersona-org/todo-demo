@@ -1,3 +1,66 @@
 # To-dos with no backend
 
-A to-do app with no server of its own, on [Hypersona](https://hypersona.org). The app arrives in its first pull request.
+A to-do app in about 100 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
+
+- **No backend, no database.** The browser talks to the person's Hypersona directly.
+- **Works offline.** Add and tick to-dos with no connection; they are stored when you are back online.
+- **Same data, other apps.** The to-dos show up in Folio Tasks, and in Claude or any other agent you connect to Hypersona. Turn this app off on Hypersona and it loses access at once.
+
+```ts
+const todos = openSync(client, todoShape, { container: 'To-dos', folders: true })
+todos.insert({ name: 'Water the plants', actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
+```
+
+## Run it (about ten minutes)
+
+You need Node 22 or later and an account on [app.hypersona.org](https://app.hypersona.org).
+
+1. **Get the code.**
+
+   ```shell
+   git clone https://github.com/hypersona-org/todo-demo && cd todo-demo && npm install
+   ```
+
+2. **Register the app.** Open the Developer area at `https://app.hypersona.org/admin/developer` and choose **Register an app**. Pick **Hypersona hosts the client ID document**, name it `To-dos`, give it the link name `todos` and the redirect URI `http://localhost:5173/`. Copy the client ID it shows, such as `https://app.hypersona.org/clients/you/todos`.
+
+3. **Point the app at it.**
+
+   ```shell
+   echo "VITE_CLIENT_ID=https://app.hypersona.org/clients/you/todos" > .env
+   ```
+
+4. **Start it.** `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. Hypersona asks which persona the to-dos go to and whether this app may keep them. Say yes.
+
+5. **Try it.**
+   - Add a few to-dos.
+   - Turn your network off (or tick **Offline** in your browser's developer tools), add one more, and turn it back on. It is stored a moment later.
+   - Open Folio Tasks at `https://tasks.hypersona.org` with the same persona: the same to-dos are there. Tick one there and watch it change here.
+   - Ask Claude, connected to Hypersona: "What is on my to-do list?"
+
+## Live on GitHub Pages
+
+The app runs at https://hypersona-org.github.io/todo-demo/ against the production Hypersona. `.github/workflows/pages.yml` builds it on every push to `main` and publishes it. It reads the app's hosted client ID from the repository variable `CLIENT_ID`; the app is registered on `https://app.hypersona.org/admin/developer` with the redirect URI `https://hypersona-org.github.io/todo-demo/`.
+
+## How it works
+
+- `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks for the `todo` kind only, and the person decides.
+- `openSync` keeps a copy of the to-dos on the device, shows each change at once and stores it in the background. Writes wait in an outbox while offline and are retried; changes made elsewhere arrive over the storage's event stream.
+- The `To-dos` container is the one Folio Tasks uses, so both apps show one list. `alsoReads` picks up to-dos that apps wrote with older versions of the shape.
+
+## The shape binding
+
+`src/todo.ts` is generated from the `todo` 1.4.0 shape on ShapeHub, not written by hand:
+
+```shell
+curl -s -o shape/Todo.schema.json   https://app.hypersona.org/shapes/todo/1.4.0/Todo.schema.json
+curl -s -o shape/Todo.context.jsonld https://app.hypersona.org/shapes/todo/1.4.0/Todo.context.jsonld
+npx hypersona-typegen --schema shape/Todo.schema.json --context shape/Todo.context.jsonld \
+  --slug todo --version 1.4.0 --iri 'https://hypersona.org/shapehub/todo/1.4.0#Todo' \
+  --import @hypersona-org/sdk --out src/todo.ts
+```
+
+The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
+
+## Licence
+
+Apache-2.0. Synthetic data only in examples.
