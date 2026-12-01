@@ -6,15 +6,15 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "shape": "node scripts/shape.mjs",
-    "predev": "node scripts/shape.mjs",
+    "kinds": "hypersona shapes pull",
+    "predev": "hypersona shapes pull",
     "dev": "vite --port 5173 --strictPort",
-    "prebuild": "node scripts/shape.mjs",
+    "prebuild": "hypersona shapes pull",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5173 --strictPort"
   },
   "dependencies": {
-    "@hypersona-org/sdk": "0.1.1",
+    "@hypersona-org/sdk": "0.2.0",
     "@tanstack/db": "1.0.0-rc.1.6",
     "@tanstack/offline-transactions": "1.2.1"
   },

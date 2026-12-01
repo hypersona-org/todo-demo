@@ -1,0 +1,11 @@
+{
+  "$schema": "https://hypersona.org/schemas/hypersona.json/v1.json",
+  "manifestVersion": 1,
+  "dependencies": {
+    "todo": "https://hypersona.org/shapehub/todo/1.4.0"
+  },
+  "generate": {
+    "folder": "src",
+    "kinds": { "todo": "todo/Todo" }
+  }
+}

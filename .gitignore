@@ -1,5 +1,4 @@
 node_modules
 dist
 .env
-shape/
 src/todo.ts
