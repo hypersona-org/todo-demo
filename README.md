@@ -44,6 +44,7 @@ The app runs at https://hypersona-org.github.io/todo-demo/ against the productio
 ## How it works
 
 - `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks for the `todo` kind only, and the person decides.
+- **Install it.** It is a PWA: add it to your home screen or install it from the browser's address bar, and the app opens offline too. `vite-plugin-pwa` writes the manifest and a service worker that caches only the app's own files and its fonts; your data syncs through `openSync`, never through that cache.
 - `openSync` keeps a copy of the to-dos on the device, shows each change at once and stores it in the background. Writes wait in an outbox while offline and are retried; changes made elsewhere arrive over the storage's event stream.
 - The `To-dos` container is the one Folio Tasks uses, so both apps show one list. `alsoReads` picks up to-dos that apps wrote with older versions of the shape.
 
