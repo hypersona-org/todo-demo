@@ -1,0 +1,103 @@
+// A to-do app with no backend of its own. The to-dos live in the person's Hypersona, typed by the
+// shared todo shape, so Folio Tasks and any connected agent see the same list. Works offline.
+import { OAuthSession, createClient } from '@hypersona-org/sdk'
+import { openSync, type Row } from '@hypersona-org/sdk/sync'
+import { todoShape, type Todo } from './todo' // generated from the todo shape on ShapeHub, see README
+import '@hypersona-org/sdk/connect'
+
+const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
+const CLIENT_ID = import.meta.env.VITE_CLIENT_ID
+// Older versions of the same shape, so to-dos other apps wrote with them show too.
+const EARLIER = ['1.3.0', '1.2.0', '1.1.0', '1.0.0'].map((v) => `https://hypersona.org/shapehub/todo/${v}#Todo`)
+
+const session = new OAuthSession({
+  issuer: BASE,
+  clientId: CLIENT_ID,
+  redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href, // "/" locally, "/todo-demo/" on GitHub Pages
+  store: localStorage,
+  access: {
+    datatypes: [todoShape.iri, ...EARLIER],
+    actions: ['read', 'create', 'modify', 'delete'],
+    purpose: 'Keep your to-dos in your own Hypersona',
+  },
+})
+
+const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+const connect = $<HTMLElement & { session: OAuthSession }>('hypersona-connect')
+const app = $('#app')
+const list = $<HTMLUListElement>('#todos')
+const form = $<HTMLFormElement>('#add')
+const state = $('#state')
+
+const params = new URLSearchParams(location.search)
+if (params.has('state')) {
+  await session.complete(location.href).catch(() => undefined) // a "no" on the consent screen leaves us signed out
+  history.replaceState(null, '', location.pathname)
+}
+
+const connection = session.connection()
+// The persona's id is in its storage address: {base}/p/{persona}/storage
+const persona = connection && /\/p\/([^/]+)\/storage$/.exec(new URL(connection.storage).pathname)?.[1]
+
+if (!persona) {
+  connect.session = session
+} else {
+  $('#welcome').hidden = true
+  app.hidden = false
+  $('#where').hidden = false
+  $('#who').textContent = connection?.name ?? 'your persona'
+  start(decodeURIComponent(persona))
+}
+
+function start(persona: string) {
+  const client = createClient({ base: BASE, persona, auth: session })
+  // "To-dos" is the folder Folio Tasks keeps its lists in, so both apps show the same to-dos.
+  const todos = openSync(client, todoShape, {
+    container: 'To-dos',
+    folders: true, // and the lists inside it
+    alsoReads: EARLIER,
+    onAuthRequired: () => { $('#welcome').hidden = false; connect.session = session },
+  })
+
+  const render = () => {
+    const rows = [...todos.rows.toArray].sort((a, b) => a.data.dateCreated.localeCompare(b.data.dateCreated))
+    list.replaceChildren(...rows.map(item))
+    const waiting = todos.pending()
+    const changes = `${waiting} change${waiting === 1 ? '' : 's'} waiting`
+    state.textContent = navigator.onLine ? (waiting > 0 ? changes : 'All stored') : `Offline · ${changes}`
+    state.dataset.tone = waiting > 0 || !navigator.onLine ? 'wait' : 'ok'
+  }
+
+  const item = (row: Row<Todo>) => {
+    const li = document.createElement('li')
+    const done = row.data.actionStatus === 'CompletedActionStatus' || row.data.statusGroup === 'CompletedActionStatus'
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: done })
+    box.setAttribute('aria-label', `Done: ${row.data.name}`)
+    box.onchange = () => todos.update(row.key, box.checked
+      ? { actionStatus: 'CompletedActionStatus', statusGroup: 'CompletedActionStatus', status: undefined, endTime: new Date().toISOString() }
+      : { actionStatus: 'PotentialActionStatus', statusGroup: 'PotentialActionStatus', status: undefined, endTime: undefined })
+    const name = Object.assign(document.createElement('span'), { textContent: row.data.name })
+    const remove = Object.assign(document.createElement('button'), { textContent: 'Delete', type: 'button' })
+    remove.onclick = () => todos.remove(row.key)
+    li.classList.toggle('done', done)
+    li.dataset.status = todos.status(row.key)
+    li.append(box, name, remove)
+    return li
+  }
+
+  form.onsubmit = (event) => {
+    event.preventDefault()
+    const input = form.elements.namedItem('name') as HTMLInputElement
+    const name = input.value.trim()
+    if (name === '') return
+    todos.insert({ name, actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
+    input.value = ''
+  }
+
+  $('#disconnect').onclick = async () => { await todos.disconnect(); session.disconnect(); location.reload() }
+  todos.rows.subscribeChanges(render)
+  todos.onStatus(render)
+  addEventListener('online', () => { todos.retryNow(); render() })
+  addEventListener('offline', render)
+  todos.ready.then(render)
+}
