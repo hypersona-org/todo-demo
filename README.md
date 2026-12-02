@@ -52,7 +52,7 @@ The app runs at https://hypersona-org.github.io/todo-demo/ against the productio
 
 The app does not define its own kind of data. It uses the shared `todo` 1.4.0 shape from ShapeHub, the one Folio Tasks and agents use too, so the to-dos are the same everywhere. Nothing is published from this repository.
 
-`scripts/shape.mjs` runs before `npm run dev` and `npm run build`. It pulls the package, its JSON Schema and its JSON-LD context from `https://app.hypersona.org/shapes/todo/1.4.0` into `shape/`, and generates the typed binding `src/todo.ts` from them with `hypersona-typegen` from the SDK. Neither is kept in git, so the app is always built against the shape as ShapeHub serves it.
+`hypersona.json` names the shared `todo` 1.4.0 package as a dependency and the `Todo` kind to generate. `npx hypersona shapes pull` runs before `npm run dev` and `npm run build` and writes the typed binding `src/todo.ts` from the JSON Schema and JSON-LD context ShapeHub serves, so the app is always built against the shape as ShapeHub serves it. The binding is not kept in git, and nothing is published: the shape is shared, not ours.
 
 The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
 
