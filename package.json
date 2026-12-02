@@ -14,7 +14,7 @@
     "preview": "vite preview --port 5173 --strictPort"
   },
   "dependencies": {
-    "@hypersona-org/sdk": "0.2.0",
+    "@hypersona-org/sdk": "0.3.0",
     "@tanstack/db": "1.0.0-rc.1.6",
     "@tanstack/offline-transactions": "1.2.1"
   },

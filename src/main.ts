@@ -7,7 +7,8 @@ import '@hypersona-org/sdk/connect'
 
 const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
 const CLIENT_ID = import.meta.env.VITE_CLIENT_ID
-// Older versions of the same shape, so to-dos other apps wrote with them show too.
+// Older versions of the same shape, so to-dos other apps wrote with them show too. Saved data may name them in the
+// older slash form; the SDK reads both spellings.
 const EARLIER = ['1.3.0', '1.2.0', '1.1.0', '1.0.0'].map((v) => `https://hypersona.org/shapehub/todo/${v}#Todo`)
 
 const session = new OAuthSession({
