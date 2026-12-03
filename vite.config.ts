@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { clientDocument } from './scripts/client-document.mjs'
 
 // BASE_PATH is set by the Pages workflow, so the app works at https://hypersona-org.github.io/todo-demo/.
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   build: { target: 'es2022' },
   plugins: [
+    clientDocument('Todo (Demo)'),
     VitePWA({
       // Installable, and the app shell opens offline. Only the build's own files and the fonts are cached: the data
       // lives in the person's Hypersona and syncs on its own, so no request to Hypersona goes through the cache.

@@ -39,7 +39,9 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 ## Live on GitHub Pages
 
-The app runs at https://hypersona-org.github.io/todo-demo/ against the production Hypersona. `.github/workflows/pages.yml` builds it on every push to `main` and publishes it. It reads the app's hosted client ID from the repository variable `CLIENT_ID`; the app is registered on `https://app.hypersona.org/admin/developer` with the redirect URI `https://hypersona-org.github.io/todo-demo/`.
+The app runs at https://hypersona-org.github.io/todo-demo/ against the production Hypersona. `.github/workflows/pages.yml` builds it on every push to `main` and publishes it.
+
+**Its own client ID.** The app's client ID is `https://hypersona-org.github.io/todo-demo/client.json`, a client ID document the build writes next to the app ([`scripts/client-document.mjs`](scripts/client-document.mjs)): the name, the logo, the terms and privacy notice, and the one redirect address `https://hypersona-org.github.io/todo-demo/`. Hypersona reads it when someone connects, so the app needs no client ID that Hypersona hosts. A local run is the exception: Hypersona only reads documents from a public `https` address, so `VITE_CLIENT_ID` names a registration for `http://localhost:5173/` instead.
 
 ## How it works
 

@@ -1,6 +1,7 @@
 # Builds the app and publishes it to GitHub Pages, against the production Hypersona.
-# The client ID is the hosted client ID document of the app registered on app.hypersona.org,
-# kept as the repository variable CLIENT_ID (it is public, not a secret).
+# The build writes the app's own client ID document to /client.json for PUBLIC_URL, and that address is the app's
+# client ID. While the repository variable CLIENT_ID is set, the app keeps using that client ID instead (the one
+# Hypersona hosted for it before): remove the variable once the new client ID is registered and reviewed.
 name: Pages
 
 on:
@@ -26,11 +27,16 @@ jobs:
           node-version: 24.20.0
           cache: npm
       - run: npm ci
+      - run: npm run test:client
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_HYPERSONA: https://app.hypersona.org
           VITE_CLIENT_ID: ${{ vars.CLIENT_ID }}
+          PUBLIC_URL: https://hypersona-org.github.io/${{ github.event.repository.name }}
+      - run: node -e "const d = require('./dist/client.json'); if (d.client_id !== process.argv[1] + '/client.json') process.exit(1)" "$PUBLIC_URL"
+        env:
+          PUBLIC_URL: https://hypersona-org.github.io/${{ github.event.repository.name }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:

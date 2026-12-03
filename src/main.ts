@@ -11,10 +11,13 @@ const CLIENT_ID = import.meta.env.VITE_CLIENT_ID
 // older slash form; the SDK reads both spellings.
 const EARLIER = ['1.3.0', '1.2.0', '1.1.0', '1.0.0'].map((v) => `https://hypersona.org/shapehub/todo/${v}#Todo`)
 
+// Sign-in sends the person back to the app's root. The app's client ID is the address of the client ID document it
+// serves next to it (scripts/client-document.mjs), unless VITE_CLIENT_ID names another, such as a local registration.
+const REDIRECT_URI = new URL(import.meta.env.BASE_URL, location.origin).href // "/" locally, "/todo-demo/" on GitHub Pages
 const session = new OAuthSession({
   issuer: BASE,
-  clientId: CLIENT_ID,
-  redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href, // "/" locally, "/todo-demo/" on GitHub Pages
+  clientId: CLIENT_ID || new URL('client.json', REDIRECT_URI).href,
+  redirectUri: REDIRECT_URI,
   store: localStorage,
   access: {
     datatypes: [todoShape.iri, ...EARLIER],
