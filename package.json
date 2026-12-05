@@ -12,7 +12,8 @@
     "prebuild": "hypersona shapes pull",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5173 --strictPort",
-    "test:client": "node --test scripts/client-document.check.mjs"
+    "test:client": "node --test scripts/client-document.check.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@hypersona-org/sdk": "0.5.1",
@@ -20,6 +21,7 @@
     "@tanstack/offline-transactions": "1.2.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "typescript": "^5.9.3",
     "vite": "^7.2.4",
     "vite-plugin-pwa": "^2.0.0"
