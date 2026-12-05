@@ -31,6 +31,8 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 4. **Start it.** `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. Hypersona asks which persona the to-dos go to and whether this app may keep them. Say yes.
 
+`npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, so it needs no Hypersona. Run `npx playwright install chromium` once first.
+
 5. **Try it.**
    - Add a few to-dos.
    - Turn your network off (or tick **Offline** in your browser's developer tools), add one more, and turn it back on. It is stored a moment later.
