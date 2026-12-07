@@ -43,7 +43,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 ## Live on GitHub Pages
 
-The app runs at https://hypersona-org.github.io/todo-demo/ against the production Hypersona. `.github/workflows/pages.yml` builds it on every push to `main` and publishes it.
+The app runs at https://hypersona-org.github.io/todo-demo/ against the production Hypersona. `.github/workflows/pages.yml` tests and builds every pull request and publishes each release; see [Releases](#releases).
 
 **Its own client ID.** The app's client ID is `https://hypersona-org.github.io/todo-demo/client.json`, a client ID document the build writes next to the app ([`scripts/client-document.mjs`](scripts/client-document.mjs)): the name, the logo, the terms and privacy notice, and the one redirect address `https://hypersona-org.github.io/todo-demo/`. Hypersona reads it when someone connects, so the app needs no client ID that Hypersona hosts. A local run is the exception: Hypersona only reads documents from a public `https` address, so `VITE_CLIENT_ID` names a registration for `http://localhost:5173/` instead.
 
@@ -61,6 +61,15 @@ The app does not define its own kind of data. It uses the shared `todo` 1.4.0 sh
 `hypersona.json` names the shared `todo` 1.4.0 package as a dependency and the `Todo` kind to generate. `npx hypersona shapes pull` runs before `npm run dev` and `npm run build` and writes the typed binding `src/todo.ts` from the JSON Schema and JSON-LD context ShapeHub serves, so the app is always built against the shape as ShapeHub serves it. The binding is not kept in git, and nothing is published: the shape is shared, not ours.
 
 The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
+
+## Releases
+
+The app at the address above shows the latest release, not every change on `main`. [release-please](https://github.com/googleapis/release-please) keeps one release pull request open on `main`. It collects the Conventional Commits since the last release: `fix:` raises the patch version, `feat:` the minor version, and `chore:`, `ci:` and `docs:` (Dependabot's `chore(deps):` too) release nothing. The pull request updates `CHANGELOG.md` and the version in `package.json`.
+
+1. Merge your changes to `main`. Pull requests are tested and built; the live app does not change.
+2. Merge the release pull request. That tags `vX.Y.Z` and makes the GitHub release, and `.github/workflows/release.yml` then runs Pages on the tag, which tests, builds and publishes the app.
+
+If a release fails, re-run the failed jobs of its Release run. Do not push `v*` tags by hand, or release-please and the tags drift apart.
 
 ## Licence
 
