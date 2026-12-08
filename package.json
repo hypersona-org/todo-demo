@@ -18,8 +18,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@hypersona-org/sdk": "0.7.0",
-    "@tanstack/db": "1.0.0-rc.1.6",
+    "@hypersona-org/sdk": "0.8.0",
+    "@tanstack/db": "1.0.0-rc.1.7",
     "@tanstack/offline-transactions": "1.2.1"
   },
   "devDependencies": {
