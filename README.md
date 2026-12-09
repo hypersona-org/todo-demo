@@ -33,6 +33,8 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 `npm run lint` runs ESLint (typescript-eslint) and `npm run typecheck` pulls the shape binding and runs `tsc`; the Pages workflow runs both on every pull request.
 
+`.github/workflows/sonar.yml` runs SonarQube Cloud on every pull request and every push to `main` (project `hypersona-org_todo-demo`, settings in `sonar-project.properties`), with the coverage of `npm run coverage` (the client ID document check). It needs no token in the repository: it signs in with the workflow's own GitHub identity (secretless analysis).
+
 `npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, so it needs no Hypersona. Run `npx playwright install chromium` once first.
 
 5. **Try it.**

@@ -4,3 +4,4 @@ dist
 src/todo.ts
 test-results/
 playwright-report/
+coverage/
