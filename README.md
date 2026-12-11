@@ -2,6 +2,8 @@
 
 A to-do app in about 100 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
 
+![The to-do list, connected to a persona, with the panel that says where the list lives](docs/screenshot.png)
+
 - **No backend, no database.** The browser talks to the person's Hypersona directly.
 - **Works offline.** Add and tick to-dos with no connection; they are stored when you are back online.
 - **Same data, other apps.** The to-dos show up in Folio Tasks, and in Claude or any other agent you connect to Hypersona. Turn this app off on Hypersona and it loses access at once.
@@ -65,6 +67,16 @@ The app does not define its own kind of data. It uses the shared `todo` 1.4.0 sh
 `hypersona.json` names the shared `todo` 1.4.0 package as a dependency and the `Todo` kind to generate. `npx hypersona shapes pull` runs before `npm run dev` and `npm run build` and writes the typed binding `src/todo.ts` from the JSON Schema and JSON-LD context ShapeHub serves, so the app is always built against the shape as ShapeHub serves it. The binding is not kept in git, and nothing is published: the shape is shared, not ours.
 
 The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
+
+## Make your own
+
+This app is meant to be copied. Your copy keeps the people's data in their own Hypersona, so you still run no backend.
+
+1. **Copy it.** Fork the repository, or clone it and start a new history (`rm -rf .git && git init`). Follow [Run it](#run-it-about-ten-minutes) to run your copy on your machine; it needs its own app registration for `http://localhost:5173/`.
+2. **Pick your kind of data.** It uses the shared `todo` shape, so the same to-dos show in Folio Tasks. `npx hypersona search <words>` lists the shapes on [ShapeHub](https://shapehub.org), and `npx hypersona add <package>` adds one to `hypersona.json` and writes its TypeScript binding. When no shape fits, publish your own package under your developer name: see [Publish a shape](https://developer.hypersona.org/shapes/publish/).
+3. **Name it.** Change the name in `clientDocument(...)` in `vite.config.ts`: it is the name people see when they connect.
+4. **Put it online.** Set `PUBLIC_URL` in `.github/workflows/pages.yml` to your app's address. The build serves `client.json` there, and that address is your app's client ID. Register it under **I host my own document** in the Developer area, then ask for a review: until the review, only you can connect to it. See [Register your app](https://developer.hypersona.org/apps/register/).
+Prefer to let a coding agent do it? Give Claude Code, Cursor or Codex the [Hypersona agent skill](https://developer.hypersona.org/agents/skill/) and this repository.
 
 ## Releases
 
