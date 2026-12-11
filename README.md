@@ -23,11 +23,13 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 2. **Register the app.** Open the Developer area at `https://app.hypersona.org/admin/developer` and choose **Register an app**. Pick **Hypersona hosts the client ID document**, name it `To-dos`, give it the link name `todos` and the redirect URI `http://localhost:5173/`. Copy the client ID it shows, such as `https://app.hypersona.org/clients/you/todos`.
 
-3. **Point the app at it.**
+3. **Point the app at it.** Make a file named `.env` in the `todo-demo` folder that holds this one line, with your client ID:
 
-   ```shell
-   echo "VITE_CLIENT_ID=https://app.hypersona.org/clients/you/todos" > .env
+   ```text
+   VITE_CLIENT_ID=https://app.hypersona.org/clients/you/todos
    ```
+
+   Write it without quotes, and make it in a text editor rather than with `echo` on Windows: the Command Prompt keeps the quotes in the file, Vite then finds no `VITE_CLIENT_ID`, the app sends its own `client.json`, and connecting fails with `invalid_client`.
 
 4. **Start it.** `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. Hypersona asks which persona the to-dos go to and whether this app may keep them. Say yes.
 
