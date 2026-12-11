@@ -103,5 +103,5 @@ function start(persona: string) {
   todos.onStatus(render)
   addEventListener('online', () => { todos.retryNow(); render() })
   addEventListener('offline', render)
-  todos.ready.then(render)
+  void todos.ready.then(render)
 }
