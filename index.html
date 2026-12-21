@@ -6,7 +6,7 @@
   <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
   <meta name="theme-color" content="#fafaf9">
-  <title>To-dos, no backend</title>
+  <title>To-dos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono&display=swap">
   <link rel="stylesheet" href="/src/style.css">
@@ -15,13 +15,14 @@
   <div class="layout">
     <main>
       <h1>To-dos</h1>
-      <p class="lead">Stored in your own Hypersona. No backend, and it works offline.</p>
+      <p class="lead">A to-do list in your own Hypersona. It works offline too.</p>
       <section id="welcome">
+        <p id="note" class="note" role="status" hidden></p>
         <hypersona-connect full-width></hypersona-connect>
-        <p class="small">You choose which persona the to-dos go to. They also show in Folio Tasks and in agents you connect, and you can turn this app off on Hypersona at any time.</p>
+        <p class="small">You choose which persona the to-dos go to. They also show in Folio Tasks and in assistants you connect. You can turn this app off on Hypersona at any time.</p>
         <pre class="code"><code>const todos = openSync(client, todoShape, { container: 'To-dos' })
 <span>todos.insert({ name: 'Water the plants', … })</span></code></pre>
-        <p class="small">About 100 lines · <a href="https://github.com/hypersona-org/todo-demo">Source on GitHub</a></p>
+        <p class="small">About 130 lines · <a href="https://github.com/hypersona-org/todo-demo">Source on GitHub</a></p>
       </section>
       <section id="app" hidden>
         <form id="add">
@@ -29,22 +30,23 @@
           <button type="submit">Add</button>
         </form>
         <ul id="todos"></ul>
+        <p id="empty" class="small" hidden>No to-dos yet. Add your first one above.</p>
         <footer>
           <span id="state" role="status"></span>
-          <span>Connected to <strong id="who"></strong> · <button id="disconnect" type="button" class="link">Disconnect</button></span>
+          <span>Connected to <strong id="who"></strong> · <button id="disconnect" type="button" class="link">Disconnect To-dos</button></span>
         </footer>
       </section>
     </main>
     <aside id="where" hidden>
       <h2>Where your list lives</h2>
-      <p>These to-dos are stored in your own Hypersona, not on a server behind this page. This app has no backend at all.</p>
+      <p>Your to-dos are stored in your own Hypersona. This app has no server of its own.</p>
       <ol>
-        <li><strong>Open Folio Tasks</strong>The same list shows up there, because both apps read the same kind of data: To-do.
+        <li><strong>Open Folio Tasks</strong>The same list shows up there, because both apps read the same to-dos.
           <a href="https://tasks.hypersona.org" target="_blank" rel="noopener">Open Folio Tasks ↗</a></li>
         <li><strong>Ask Claude</strong>Connect Claude to Hypersona and ask "What is on my to-do list?". It reads this list too.</li>
-        <li><strong>Go offline</strong>Keep adding and ticking. Changes wait on this device and are stored when you are back online.</li>
+        <li><strong>Go offline</strong>Keep adding and ticking. Changes stay on this device and save when you’re back online.</li>
       </ol>
-      <p class="fine">You chose what this app may use: your To-dos, read and change. You can switch it off in Hypersona at any time.</p>
+      <p class="fine">This app asks only for your to-dos: to see, add, change and delete them. <a id="manage" target="_blank" rel="noopener">Manage what To-dos can see ↗</a></p>
     </aside>
   </div>
   <script type="module" src="/src/main.ts"></script>

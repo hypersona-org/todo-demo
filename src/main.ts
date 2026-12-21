@@ -1,6 +1,6 @@
 // A to-do app with no backend of its own. The to-dos live in the person's Hypersona, typed by the
 // shared todo shape, so Folio Tasks and any connected agent see the same list. Works offline.
-import { OAuthSession, createClient } from '@hypersona-org/sdk'
+import { OAuthError, OAuthSession, createClient } from '@hypersona-org/sdk'
 import { openSync, type Row } from '@hypersona-org/sdk/sync'
 import { todoShape, type Todo } from './todo' // generated from the todo shape on ShapeHub, see README
 import '@hypersona-org/sdk/connect'
@@ -32,12 +32,20 @@ const app = $('#app')
 const list = $<HTMLUListElement>('#todos')
 const form = $<HTMLFormElement>('#add')
 const state = $('#state')
+const say = (text: string) => { $('#note').textContent = text; $('#note').hidden = false }
+$<HTMLAnchorElement>('#manage').href = `${BASE}/admin/apps`
 
 const params = new URLSearchParams(location.search)
 if (params.has('state')) {
-  await session.complete(location.href).catch(() => undefined) // a "no" on the consent screen leaves us signed out
+  await session.complete(location.href).catch((error: unknown) => say(error instanceof OAuthError && error.code === 'access_denied'
+    ? 'Access wasn’t granted. Connect again when you’re ready.' // a "no" on the consent screen leaves us signed out
+    : 'Connecting didn’t work. Try again.'))
   history.replaceState(null, '', location.pathname)
 }
+
+connect.addEventListener('hypersona-connect-error', () => say(navigator.onLine
+  ? 'To-dos can’t reach Hypersona right now. Try again in a moment.'
+  : 'You’re offline. Connect again when you’re back online.'))
 
 const connection = session.connection()
 // The persona's id is in its storage address: {base}/p/{persona}/storage
@@ -60,15 +68,22 @@ function start(persona: string) {
     container: 'To-dos',
     folders: true, // and the lists inside it
     alsoReads: EARLIER,
-    onAuthRequired: () => { $('#welcome').hidden = false; connect.session = session },
+    onAuthRequired: () => {
+      connect.session = session
+      say('To-dos lost its connection. Connect again to carry on.')
+      $('#welcome').hidden = false
+      app.hidden = $('#where').hidden = true
+    },
   })
 
+  let loaded = false
   const render = () => {
     const rows = [...todos.rows.toArray].sort((a, b) => a.data.dateCreated.localeCompare(b.data.dateCreated))
-    list.replaceChildren(...rows.map(item))
+    if (!list.querySelector('input.name')) list.replaceChildren(...rows.map(item)) // not while a name is being changed
+    $('#empty').hidden = !loaded || rows.length > 0
     const waiting = todos.pending()
     const changes = `${waiting} change${waiting === 1 ? '' : 's'} waiting`
-    state.textContent = navigator.onLine ? (waiting > 0 ? changes : 'All stored') : `Offline · ${changes}`
+    state.textContent = navigator.onLine ? (waiting > 0 ? changes : 'All saved') : waiting > 0 ? `Offline · ${changes}` : 'Offline'
     state.dataset.tone = waiting > 0 || !navigator.onLine ? 'wait' : 'ok'
   }
 
@@ -80,13 +95,39 @@ function start(persona: string) {
     box.onchange = () => todos.update(row.key, box.checked
       ? { actionStatus: 'CompletedActionStatus', statusGroup: 'CompletedActionStatus', status: undefined, endTime: new Date().toISOString() }
       : { actionStatus: 'PotentialActionStatus', statusGroup: 'PotentialActionStatus', status: undefined, endTime: undefined })
-    const name = Object.assign(document.createElement('span'), { textContent: row.data.name })
+    const name = Object.assign(document.createElement('button'), { textContent: row.data.name, type: 'button', className: 'name' })
+    name.title = 'Rename'
+    name.onclick = () => rename(row, name)
     const remove = Object.assign(document.createElement('button'), { textContent: 'Delete', type: 'button' })
+    remove.setAttribute('aria-label', `Delete ${row.data.name}`)
+    remove.className = 'delete'
     remove.onclick = () => todos.remove(row.key)
     li.classList.toggle('done', done)
     li.dataset.status = todos.status(row.key)
     li.append(box, name, remove)
     return li
+  }
+
+  // A click on a name turns it into a field. Enter or leaving it saves, Escape leaves it as it was.
+  const rename = (row: Row<Todo>, name: HTMLElement) => {
+    const field = Object.assign(document.createElement('input'), { value: row.data.name, className: 'name', autocomplete: 'off' })
+    field.setAttribute('aria-label', `Rename ${row.data.name}`)
+    let open = true
+    const close = (save: boolean) => {
+      if (!open) return
+      open = false
+      const text = field.value.trim()
+      field.remove()
+      if (save && text !== '' && text !== row.data.name) todos.update(row.key, { name: text })
+      render()
+    }
+    field.onblur = () => close(true)
+    field.onkeydown = (event) => {
+      if (event.key === 'Enter' && !event.isComposing) close(true)
+      if (event.key === 'Escape') close(false)
+    }
+    name.replaceWith(field)
+    field.focus()
   }
 
   form.onsubmit = (event) => {
@@ -103,5 +144,5 @@ function start(persona: string) {
   todos.onStatus(render)
   addEventListener('online', () => { todos.retryNow(); render() })
   addEventListener('offline', render)
-  void todos.ready.then(render)
+  void todos.ready.then(() => { loaded = true; render() })
 }

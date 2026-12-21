@@ -1,11 +1,11 @@
 # To-dos with no backend
 
-A to-do app in about 100 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
+A to-do app in about 130 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
 
 ![The to-do list, connected to a persona, with the panel that says where the list lives](docs/screenshot.png)
 
 - **No backend, no database.** The browser talks to the person's Hypersona directly.
-- **Works offline.** Add and tick to-dos with no connection; they are stored when you are back online.
+- **Works offline.** Add, rename and tick to-dos with no connection; they are saved when you’re back online.
 - **Same data, other apps.** The to-dos show up in Folio Tasks, and in Claude or any other agent you connect to Hypersona. Turn this app off on Hypersona and it loses access at once.
 
 ```ts
@@ -42,7 +42,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 `npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, so it needs no Hypersona. Run `npx playwright install chromium` once first.
 
 5. **Try it.**
-   - Add a few to-dos.
+   - Add a few to-dos. Click a name to change it.
    - Turn your network off (or tick **Offline** in your browser's developer tools), add one more, and turn it back on. It is stored a moment later.
    - Open Folio Tasks at `https://tasks.hypersona.org` with the same persona: the same to-dos are there. Tick one there and watch it change here.
    - Ask Claude, connected to Hypersona: "What is on my to-do list?"

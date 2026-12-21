@@ -22,6 +22,7 @@ h1 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line
   font: 13px/1.7 'JetBrains Mono', ui-monospace, monospace; overflow-x: auto; }
 .code span { color: #a1a1aa; }
 hypersona-connect { display: block; }
+.note { background: var(--side); border-radius: 10px; font-size: 14px; line-height: 1.5; padding: 10px 14px; margin: 0 0 16px; }
 form { display: flex; gap: 8px; margin-bottom: 12px; }
 input[name=name] { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; font-size: 16px; color: inherit;
   background: #fff; border: 1px solid var(--line); border-radius: 10px; }
@@ -31,17 +32,19 @@ form button { padding: 0 18px; font: 500 15px Geist, sans-serif; color: #fff; ba
 @media (prefers-color-scheme: dark) { form button { color: var(--bg); } }
 ul { list-style: none; padding: 0; margin: 0; }
 #todos li { display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid var(--line); font-size: 16px; }
-#todos li span { flex: 1; }
-#todos li.done span { text-decoration: line-through; color: var(--faint); }
+#todos .name { flex: 1; min-width: 0; padding: 12px 0; font: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; background: none; border: 0; cursor: text; }
+#todos input.name { border-bottom: 1px solid var(--accent); outline: none; padding-bottom: 11px; }
+#todos li.done .name { text-decoration: line-through; color: var(--faint); }
 #todos input[type=checkbox] { appearance: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--faint); border-radius: 6px; cursor: pointer; display: grid; place-content: center; }
 #todos input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
 #todos input[type=checkbox]:checked::after { content: ''; width: 10px; height: 6px; border: solid #fff; border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
 #todos li::after { font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 8px; }
-#todos li[data-status=waiting]::after { content: 'Waiting to be stored'; color: var(--wait); background: var(--wait-bg); }
-#todos li[data-status=failed]::after, #todos li[data-status=conflict]::after { content: 'Not stored'; color: var(--bad); background: #fee2e2; }
-#todos li button { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: var(--faint); cursor: pointer; opacity: 0; font-size: 0; }
-#todos li button::before { content: '✕'; font-size: 13px; }
-#todos li:hover button, #todos li button:focus { opacity: 1; }
+#todos li[data-status=waiting]::after { content: 'Waiting to be saved'; color: var(--wait); background: var(--wait-bg); }
+#todos li[data-status=failed]::after, #todos li[data-status=conflict]::after { content: 'Not saved'; color: var(--bad); background: #fee2e2; }
+#todos .delete { width: 32px; height: 44px; padding: 0; border: 0; background: none; color: var(--faint); cursor: pointer; opacity: 0; font-size: 0; }
+#todos .delete::before { content: '✕'; font-size: 13px; }
+#todos li:hover .delete, #todos .delete:focus { opacity: 1; }
+@media (hover: none) { #todos .delete { opacity: 1; } } /* a finger cannot hover, so the button always shows */
 footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 16px; }
 footer strong { color: var(--fg); font-weight: 500; }
 #state::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--ok); vertical-align: 1px; }
@@ -57,6 +60,7 @@ aside li::before { content: counter(step); position: absolute; left: 0; top: 0; 
   background: #fff; color: var(--accent); font-weight: 600; font-size: 12px; display: grid; place-content: center; }
 aside li strong { display: block; color: var(--fg); font-weight: 600; margin-bottom: 2px; }
 aside a { display: block; margin-top: 2px; color: var(--accent); font-weight: 500; text-decoration: none; }
+aside .fine a { margin-top: 6px; }
 aside .fine { font-size: 12px; border-top: 1px solid #c7d2fe; padding-top: 14px; margin: 0; }
 @media (max-width: 900px) {
   .layout { flex-direction: column; align-items: center; padding-top: 56px; gap: 32px; }
