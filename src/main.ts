@@ -139,7 +139,13 @@ function start(persona: string) {
     input.value = ''
   }
 
-  $('#disconnect').onclick = async () => { await todos.disconnect(); session.disconnect(); location.reload() }
+  $('#disconnect').onclick = async () => {
+    const waiting = todos.pending()
+    if (waiting && !confirm(`${waiting} change${waiting === 1 ? ' is' : 's are'} not saved in your Hypersona yet and will be lost. Disconnect anyway?`)) return
+    await todos.disconnect()
+    session.disconnect()
+    location.reload()
+  }
   todos.rows.subscribeChanges(render)
   todos.onStatus(render)
   addEventListener('online', () => { todos.retryNow(); render() })
