@@ -15,3 +15,17 @@ test('a double tap does not zoom the page, and pinch zoom stays allowed', async 
   const viewport = await page.locator('meta[name="viewport"]').getAttribute('content')
   expect(viewport).not.toMatch(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\D|$)/)
 })
+
+// The Connect button says why connecting failed. The page adds a note only when it knows better: when it is offline.
+test('a failed connect shows one reason, not two', async ({ page, context }) => {
+  await page.route('https://app.hypersona.org/**', (route) => route.abort())
+  await page.goto('/')
+  const connect = page.getByRole('button', { name: 'Connect with Hypersona' }).first()
+  await connect.click()
+  await expect(page.locator('hypersona-connect').first()).toContainText('did not answer')
+  await expect(page.getByRole('status').filter({ hasText: /./ })).toHaveCount(0)
+  await context.setOffline(true)
+  await connect.click()
+  await expect(page.getByText('You’re offline. Connect again when you’re back online.')).toBeVisible()
+  await expect(page.locator('hypersona-connect').first()).not.toContainText('did not answer')
+})

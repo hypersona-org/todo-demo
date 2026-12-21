@@ -1,6 +1,6 @@
 # To-dos with no backend
 
-A to-do app in about 130 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
+A to-do app in about 150 lines of TypeScript, with no server of its own. The to-dos live in the person's own [Hypersona](https://hypersona.org), typed by the shared `todo` shape. That means:
 
 ![The to-do list, connected to a persona, with the panel that says where the list lives](docs/screenshot.png)
 

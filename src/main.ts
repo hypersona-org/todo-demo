@@ -43,9 +43,13 @@ if (params.has('state')) {
   history.replaceState(null, '', location.pathname)
 }
 
-connect.addEventListener('hypersona-connect-error', () => say(navigator.onLine
-  ? 'To-dos can’t reach Hypersona right now. Try again in a moment.'
-  : 'You’re offline. Connect again when you’re back online.'))
+// The button says itself why connecting failed. Offline the reason is known here, so only this note shows.
+connect.addEventListener('hypersona-connect-error', (event) => {
+  $('#note').hidden = true
+  if (navigator.onLine) return
+  event.preventDefault()
+  say('You’re offline. Connect again when you’re back online.')
+})
 
 const connection = session.connection()
 // The persona's id is in its storage address: {base}/p/{persona}/storage
@@ -60,6 +64,9 @@ if (!persona) {
   $('#who').textContent = connection?.name ?? 'your persona'
   start(decodeURIComponent(persona))
 }
+
+/** A to-do on the page: its element, and how to show the to-do as it is now. */
+interface Item { li: HTMLLIElement, show: (row: Row<Todo>) => void }
 
 function start(persona: string) {
   const client = createClient({ base: BASE, persona, auth: session })
@@ -77,9 +84,18 @@ function start(persona: string) {
   })
 
   let loaded = false
+  // Each to-do keeps its element for as long as it is listed, so a press that ends a rename still lands.
+  let items = new Map<string, Item>()
   const render = () => {
     const rows = [...todos.rows.toArray].sort((a, b) => a.data.dateCreated.localeCompare(b.data.dateCreated))
-    if (!list.querySelector('input.name')) list.replaceChildren(...rows.map(item)) // not while a name is being changed
+    const before = new Map([...items].map(([key, item]) => [todos.currentKey(key), item])) // a stored to-do has a new key
+    items = new Map(rows.map((row) => [row.key, before.get(row.key) ?? item()]))
+    for (const [key, { li }] of before) if (!items.has(key)) li.remove()
+    rows.forEach((row, at) => {
+      const { li, show } = items.get(row.key)!
+      show(row)
+      if (list.children[at] !== li) list.insertBefore(li, list.children[at] ?? null)
+    })
     $('#empty').hidden = !loaded || rows.length > 0
     const waiting = todos.pending()
     const changes = `${waiting} change${waiting === 1 ? '' : 's'} waiting`
@@ -87,39 +103,40 @@ function start(persona: string) {
     state.dataset.tone = waiting > 0 || !navigator.onLine ? 'wait' : 'ok'
   }
 
-  const item = (row: Row<Todo>) => {
+  const item = (): Item => {
+    let row: Row<Todo>
     const li = document.createElement('li')
-    const done = row.data.actionStatus === 'CompletedActionStatus' || row.data.statusGroup === 'CompletedActionStatus'
-    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: done })
-    box.setAttribute('aria-label', `Done: ${row.data.name}`)
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox' })
     box.onchange = () => todos.update(row.key, box.checked
       ? { actionStatus: 'CompletedActionStatus', statusGroup: 'CompletedActionStatus', status: undefined, endTime: new Date().toISOString() }
       : { actionStatus: 'PotentialActionStatus', statusGroup: 'PotentialActionStatus', status: undefined, endTime: undefined })
-    const name = Object.assign(document.createElement('button'), { textContent: row.data.name, type: 'button', className: 'name' })
-    name.title = 'Rename'
-    name.onclick = () => rename(row, name)
-    const remove = Object.assign(document.createElement('button'), { textContent: 'Delete', type: 'button' })
-    remove.setAttribute('aria-label', `Delete ${row.data.name}`)
-    remove.className = 'delete'
+    const name = Object.assign(document.createElement('button'), { type: 'button', className: 'name', title: 'Rename' })
+    name.onclick = () => rename(row.data.name, name, (text) => { if (items.get(row.key)?.li === li) todos.update(row.key, { name: text }) })
+    const remove = Object.assign(document.createElement('button'), { textContent: 'Delete', type: 'button', className: 'delete' })
     remove.onclick = () => todos.remove(row.key)
-    li.classList.toggle('done', done)
-    li.dataset.status = todos.status(row.key)
     li.append(box, name, remove)
-    return li
+    return { li, show: (now) => {
+      row = now
+      box.checked = row.data.actionStatus === 'CompletedActionStatus' || row.data.statusGroup === 'CompletedActionStatus'
+      box.setAttribute('aria-label', `Done: ${row.data.name}`)
+      name.textContent = row.data.name
+      remove.setAttribute('aria-label', `Delete ${row.data.name}`)
+      li.classList.toggle('done', box.checked)
+      li.dataset.status = todos.status(row.key)
+    } }
   }
 
   // A click on a name turns it into a field. Enter or leaving it saves, Escape leaves it as it was.
-  const rename = (row: Row<Todo>, name: HTMLElement) => {
-    const field = Object.assign(document.createElement('input'), { value: row.data.name, className: 'name', autocomplete: 'off' })
-    field.setAttribute('aria-label', `Rename ${row.data.name}`)
+  const rename = (was: string, name: HTMLElement, save: (text: string) => void) => {
+    const field = Object.assign(document.createElement('input'), { value: was, className: 'name', autocomplete: 'off' })
+    field.setAttribute('aria-label', `Rename ${was}`)
     let open = true
-    const close = (save: boolean) => {
+    const close = (keep: boolean) => {
       if (!open) return
       open = false
       const text = field.value.trim()
-      field.remove()
-      if (save && text !== '' && text !== row.data.name) todos.update(row.key, { name: text })
-      render()
+      field.replaceWith(name)
+      if (keep && text !== '' && text !== was) save(text)
     }
     field.onblur = () => close(true)
     field.onkeydown = (event) => {
