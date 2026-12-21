@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hypersona-org/sdk": "0.13.0",
-    "@tanstack/db": "1.0.0-rc.1.8",
+    "@tanstack/db": "1.0.0-rc.1.10",
     "@tanstack/offline-transactions": "1.2.1"
   },
   "devDependencies": {
