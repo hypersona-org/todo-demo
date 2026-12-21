@@ -1,12 +1,12 @@
 /* Figma round v108, approved 1 Dec 2026: "To-dos with no backend". */
 :root {
-  --bg: #fafaf9; --fg: #18181b; --muted: #71717a; --faint: #a1a1aa; --line: #e4e4e7;
-  --accent: #4f46e5; --side: #eef2ff; --wait: #b45309; --wait-bg: #fef3c7; --ok: #16a34a; --bad: #dc2626;
+  --bg: #fafaf9; --fg: #18181b; --muted: #63636e; --faint: #71717a; --line: #e4e4e7;
+  --accent: #4f46e5; --side: #eef2ff; --side-line: #c7d2fe; --field: #fff; --number: #fff; --bad-bg: #fee2e2; --wait: #b45309; --wait-bg: #fef3c7; --ok: #16a34a; --bad: #dc2626;
   font-family: Geist, system-ui, sans-serif; color: var(--fg); background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0c0c0e; --fg: #f4f4f5; --muted: #a1a1aa; --faint: #71717a; --line: #27272a; --accent: #818cf8;
-    --side: #1e1b4b66; --wait: #fbbf24; --wait-bg: #78350f66; }
+  :root { --bg: #0c0c0e; --fg: #f4f4f5; --muted: #a1a1aa; --faint: #8b8b95; --line: #27272a; --accent: #818cf8;
+    --side: #1e1b4b66; --wait: #fbbf24; --wait-bg: #78350f66; --side-line: #3730a3; --field: #18181b; --number: #2a2766; --bad: #f87171; --bad-bg: #7f1d1d66; }
 }
 /* Taps act at once and a quick second tap never zooms the installed app. Pinch zoom stays for people who need it.
    On every element, as one inside its own scroll area does not take it from the page; touch-action: none still wins. */
@@ -25,8 +25,7 @@ hypersona-connect { display: block; }
 .note { background: var(--side); border-radius: 10px; font-size: 14px; line-height: 1.5; padding: 10px 14px; margin: 0 0 16px; }
 form { display: flex; gap: 8px; margin-bottom: 12px; }
 input[name=name] { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; font-size: 16px; color: inherit;
-  background: #fff; border: 1px solid var(--line); border-radius: 10px; }
-@media (prefers-color-scheme: dark) { input[name=name] { background: #18181b; } }
+  background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
 input[name=name]::placeholder { color: var(--faint); }
 form button { padding: 0 18px; font: 500 15px Geist, sans-serif; color: #fff; background: var(--fg); border: 0; border-radius: 10px; cursor: pointer; }
 @media (prefers-color-scheme: dark) { form button { color: var(--bg); } }
@@ -40,7 +39,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 #todos input[type=checkbox]:checked::after { content: ''; width: 10px; height: 6px; border: solid #fff; border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
 #todos li::after { font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 8px; }
 #todos li[data-status=waiting]::after { content: 'Waiting to be saved'; color: var(--wait); background: var(--wait-bg); }
-#todos li[data-status=failed]::after, #todos li[data-status=conflict]::after { content: 'Not saved'; color: var(--bad); background: #fee2e2; }
+#todos li[data-status=failed]::after, #todos li[data-status=conflict]::after { content: 'Not saved'; color: var(--bad); background: var(--bad-bg); }
 #todos .delete { width: 32px; height: 44px; padding: 0; border: 0; background: none; color: var(--faint); cursor: pointer; opacity: 0; font-size: 0; }
 #todos .delete::before { content: '✕'; font-size: 13px; }
 #todos li:hover .delete, #todos .delete:focus { opacity: 1; }
@@ -57,14 +56,15 @@ aside p { margin: 0 0 14px; }
 aside ol { list-style: none; counter-reset: step; padding: 0; margin: 0 0 14px; display: grid; gap: 14px; }
 aside li { counter-increment: step; position: relative; padding-left: 32px; }
 aside li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; color: var(--accent); font-weight: 600; font-size: 12px; display: grid; place-content: center; }
+  background: var(--number); color: var(--accent); font-weight: 600; font-size: 12px; display: grid; place-content: center; }
 aside li strong { display: block; color: var(--fg); font-weight: 600; margin-bottom: 2px; }
 aside a { display: block; margin-top: 2px; color: var(--accent); font-weight: 500; text-decoration: none; }
 aside .fine a { margin-top: 6px; }
-aside .fine { font-size: 12px; border-top: 1px solid #c7d2fe; padding-top: 14px; margin: 0; }
+aside .fine { font-size: 12px; border-top: 1px solid var(--side-line); padding-top: 14px; margin: 0; }
 @media (max-width: 900px) {
   .layout { flex-direction: column; align-items: center; padding-top: 56px; gap: 32px; }
   aside { width: 100%; max-width: 560px; }
   h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-bottom: 20px; }
 }
+@media (max-width: 600px) { .code { white-space: pre-wrap; } } /* a phone wraps the lines, so none is cut off */
