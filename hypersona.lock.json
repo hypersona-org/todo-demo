@@ -1,0 +1,10 @@
+{
+  "lockVersion": 1,
+  "dependencies": {
+    "todo": {
+      "package": "https://shapehub.org/hypersona/todo",
+      "version": "^1.5.0",
+      "resolved": "https://shapehub.org/hypersona/todo@1.5.0"
+    }
+  }
+}

@@ -7,9 +7,6 @@ import '@hypersona-org/sdk/connect'
 
 const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
 const CLIENT_ID = import.meta.env.VITE_CLIENT_ID
-// Older versions of the same shape, so to-dos other apps wrote with them show too. Saved data may name them in the
-// older slash form; the SDK reads both spellings.
-const EARLIER = ['1.3.0', '1.2.0', '1.1.0', '1.0.0'].map((v) => `https://hypersona.org/shapehub/todo/${v}#Todo`)
 
 // Sign-in sends the person back to the app's root. The app's client ID is the address of the client ID document it
 // serves next to it (scripts/client-document.mjs), unless VITE_CLIENT_ID names another, such as a local registration.
@@ -20,7 +17,7 @@ const session = new OAuthSession({
   redirectUri: REDIRECT_URI,
   store: localStorage,
   access: {
-    datatypes: [todoShape.iri, ...EARLIER],
+    datatypes: ['https://shapehub.org/hypersona/todo@1#Todo'], // every 1.x version, also what other apps write
     actions: ['read', 'create', 'modify', 'delete'],
     purpose: 'Keep your to-dos in your own Hypersona',
   },
@@ -74,7 +71,6 @@ function start(persona: string) {
   const todos = openSync(client, todoShape, {
     container: 'To-dos',
     folders: true, // and the lists inside it
-    alsoReads: EARLIER,
     onAuthRequired: () => {
       connect.session = session
       say('To-dos lost its connection. Connect again to carry on.')
