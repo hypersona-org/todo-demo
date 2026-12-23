@@ -15,7 +15,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'To-dos, no backend', short_name: 'To-dos', description: 'To-dos stored in your own Hypersona. No backend, and it works offline.',
+        name: 'To-dos', short_name: 'To-dos', description: 'A to-do list in your own Hypersona. It works offline too.',
         theme_color: '#fafaf9', background_color: '#fafaf9', display: 'standalone', start_url: '.', scope: '.',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
