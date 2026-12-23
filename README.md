@@ -58,13 +58,13 @@ The app runs at https://hypersona-org.github.io/todo-demo/ against the productio
 - `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks for the `todo` kind only, and the person decides.
 - **Install it.** It is a PWA: add it to your home screen or install it from the browser's address bar, and the app opens offline too. `vite-plugin-pwa` writes the manifest and a service worker that caches only the app's own files and its fonts; your data syncs through `openSync`, never through that cache.
 - `openSync` keeps a copy of the to-dos on the device, shows each change at once and stores it in the background. Writes wait in an outbox while offline and are retried; changes made elsewhere arrive over the storage's event stream.
-- The `To-dos` container is the one Folio Tasks uses, so both apps show one list. `alsoReads` picks up to-dos that apps wrote with older versions of the shape.
+- The `To-dos` container is the one Folio Tasks uses, so both apps show one list. The app asks for `todo@1#Todo`, every 1.x version of the shape, and the SDK reads to-dos that apps wrote with any of them.
 
 ## The shape
 
-The app does not define its own kind of data. It uses the shared `todo` 1.4.0 shape from ShapeHub, the one Folio Tasks and agents use too, so the to-dos are the same everywhere. Nothing is published from this repository.
+The app does not define its own kind of data. It uses the shared `todo` shape, version 1.5.0, from ShapeHub, the one Folio Tasks and agents use too, so the to-dos are the same everywhere. Nothing is published from this repository.
 
-`hypersona.json` names the shared `todo` 1.4.0 package as a dependency and the `Todo` kind to generate. `npx hypersona shapes pull` runs before `npm run dev` and `npm run build` and writes the typed binding `src/todo.ts` from the JSON Schema and JSON-LD context ShapeHub serves, so the app is always built against the shape as ShapeHub serves it. The binding is not kept in git, and nothing is published: the shape is shared, not ours.
+`hypersona.json` names the shared `todo` package as a dependency, any version from 1.5.0 up to 2, and the `Todo` kind to generate. `hypersona.lock.json` pins the exact version, and `npx hypersona update` moves it. `npx hypersona shapes pull` runs before `npm run dev` and `npm run build` and writes the typed binding `src/todo.ts` from the JSON Schema and JSON-LD context ShapeHub serves, so the app is always built against the shape as ShapeHub serves it. The binding is not kept in git, and nothing is published: the shape is shared, not ours.
 
 The types describe the JSON only. Hypersona checks every write against the shape and refuses one that does not fit.
 
