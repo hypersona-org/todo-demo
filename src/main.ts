@@ -7,8 +7,6 @@ import '@hypersona-org/sdk/connect'
 
 const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
 const CLIENT_ID = import.meta.env.VITE_CLIENT_ID
-// The kind this app asks for: every 1.x version of the shared to-do, also the ones other apps write.
-const TODO = 'https://shapehub.org/hypersona/todo@1#Todo'
 
 // Sign-in sends the person back to the app's root. The app's client ID is the address of the client ID document it
 // serves next to it (scripts/client-document.mjs), unless VITE_CLIENT_ID names another, such as a local registration.
@@ -19,7 +17,7 @@ const session = new OAuthSession({
   redirectUri: REDIRECT_URI,
   store: localStorage,
   access: {
-    datatypes: [TODO],
+    datatypes: ['https://shapehub.org/hypersona/todo@1#Todo'], // every 1.x version, also what other apps write
     actions: ['read', 'create', 'modify', 'delete'],
     purpose: 'Keep your to-dos in your own Hypersona',
   },
