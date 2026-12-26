@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/hypersona-org/todo-demo/compare/v1.0.1...v1.1.0) (2026-12-26)
+
+
+### Features
+
+* use version 1.5.0 of the shared to-do, pinned as a range (THU-968) ([#43](https://github.com/hypersona-org/todo-demo/issues/43)) ([cee2711](https://github.com/hypersona-org/todo-demo/commit/cee2711bc4505b52b45b515930c11bc8a85555df))
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.15.0, so connecting again keeps the persona ([#47](https://github.com/hypersona-org/todo-demo/issues/47)) ([311ce87](https://github.com/hypersona-org/todo-demo/commit/311ce87d370d1a70c2b59dbcdde986a71be14400))
+* **ui:** delete and rename on a phone, and clear connect notes clean ([#40](https://github.com/hypersona-org/todo-demo/issues/40)) ([3a7dc6c](https://github.com/hypersona-org/todo-demo/commit/3a7dc6c9535a875b6dd0de22d0de9ebd6898b20c))
+
 ## [1.0.1](https://github.com/hypersona-org/todo-demo/compare/v1.0.0...v1.0.1) (2026-12-22)
 
 
