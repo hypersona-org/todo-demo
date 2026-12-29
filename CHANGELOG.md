@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/hypersona-org/todo-demo/compare/v1.1.0...v1.1.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.1, so a save moves a document to the version it was written for ([#48](https://github.com/hypersona-org/todo-demo/issues/48)) ([f78e54a](https://github.com/hypersona-org/todo-demo/commit/f78e54ae422ba22401882d3f6e9a1430beaa46cb))
+
 ## [1.1.0](https://github.com/hypersona-org/todo-demo/compare/v1.0.1...v1.1.0) (2026-12-26)
 
 
