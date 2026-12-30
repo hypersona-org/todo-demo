@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/hypersona-org/todo-demo/compare/v1.1.1...v1.1.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.2, so connecting again works the first time ([#50](https://github.com/hypersona-org/todo-demo/issues/50)) ([1ebfc28](https://github.com/hypersona-org/todo-demo/commit/1ebfc28eeae73b5255be8f9f836e03381ac6238a))
+
 ## [1.1.1](https://github.com/hypersona-org/todo-demo/compare/v1.1.0...v1.1.1) (2026-12-29)
 
 
