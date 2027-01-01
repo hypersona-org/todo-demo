@@ -15,7 +15,7 @@ todos.insert({ name: 'Water the plants', actionStatus: 'PotentialActionStatus', 
 
 ## Run it (about ten minutes)
 
-You need Node 22 or later and an account on [app.hypersona.org](https://app.hypersona.org).
+You need Node 22.12 or later and an account on [app.hypersona.org](https://app.hypersona.org).
 
 1. **Get the code.**
 
