@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/hypersona-org/todo-demo/compare/v1.1.3...v1.1.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* take SDK 0.22.0 (HYP-166) ([#55](https://github.com/hypersona-org/todo-demo/issues/55)) ([7684890](https://github.com/hypersona-org/todo-demo/commit/7684890ba43cd414c7c8d3320f0dff8e64dab4e2))
+
 ## [1.1.3](https://github.com/hypersona-org/todo-demo/compare/v1.1.2...v1.1.3) (2027-01-01)
 
 
